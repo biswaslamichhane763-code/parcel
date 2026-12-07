@@ -1901,10 +1901,10 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _packedPill(Level level) => Padding(
-    padding: const EdgeInsets.only(right: 14),
+    padding: const EdgeInsets.only(right: 12),
     child: Center(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: const Color(0xFFFFF4D9),
           borderRadius: BorderRadius.circular(16),
@@ -1916,7 +1916,9 @@ class _GameScreenState extends State<GameScreen>
             const Icon(Icons.inventory_2_rounded, size: 15, color: rust),
             const SizedBox(width: 6),
             Text(
-              '${puzzle.packed}/${level.parcels.length} packed',
+              '${puzzle.packed}/${level.parcels.length}',
+              semanticsLabel:
+                  '${puzzle.packed} of ${level.parcels.length} parcels packed',
               style: const TextStyle(
                 color: ink,
                 fontWeight: FontWeight.w800,

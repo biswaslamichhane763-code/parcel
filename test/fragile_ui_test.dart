@@ -67,13 +67,13 @@ void main() {
     }
 
     await place(level.parcels[0].id, 0, 0);
-    expect(find.text('1/3 packed'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
     await place(level.parcels[1].id, 1, 0);
     expect(
       find.text('Keep heavy cargo away from fragile boxes.'),
       findsWidgets,
     );
-    expect(find.text('1/3 packed'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
     expect(
       store.loadFragileLayout(level).containsKey(level.parcels[1].id),
       isFalse,
@@ -88,7 +88,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('1/3 packed'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
     expect(store.loadFragileLayout(level), contains(level.parcels[0].id));
     await tester.pump(const Duration(milliseconds: 400));
   });

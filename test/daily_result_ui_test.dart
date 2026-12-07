@@ -211,7 +211,7 @@ void main() {
     await tester.ensureVisible(find.text('Daily Delivery'));
     await tester.tap(find.text('Daily Delivery'));
     await tester.pumpAndSettle();
-    expect(find.text('0/${daily.level.parcels.length} packed'), findsOneWidget);
+    expect(find.text('0/${daily.level.parcels.length}'), findsOneWidget);
     expect(store.loadDailyRun(daily.dateKey).result.moves, 0);
     expect(store.firstDailyResult(daily.dateKey)?.toJson(), first.toJson());
   });

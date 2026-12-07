@@ -65,7 +65,7 @@ void main() {
         );
         await tester.pump();
         expect(
-          find.text('${i + 1}/${level.parcels.length} packed'),
+          find.text('${i + 1}/${level.parcels.length}'),
           findsOneWidget,
           reason: 'Level $n parcel ${parcel.id} did not land',
         );
@@ -111,7 +111,7 @@ void main() {
       topLeft + Offset((at.x + .5) * cell, (at.y + .5) * cell),
     );
     await tester.pumpAndSettle();
-    expect(find.text('1/4 packed'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(
       ParcelStackApp(
@@ -120,7 +120,7 @@ void main() {
     );
     await tester.tap(find.byType(PlayButton));
     await tester.pumpAndSettle();
-    expect(find.text('1/4 packed'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
   });
 
   testWidgets('daily completion badges home and replay stays a single credit', (
@@ -180,7 +180,7 @@ void main() {
       expect(actual?.y, at.y, reason: '${parcel.id} y coordinate changed');
       expect(actual?.turns, at.turns, reason: '${parcel.id} rotation changed');
       expect(
-        find.text('${i + 1}/${daily.level.parcels.length} packed'),
+        find.text('${i + 1}/${daily.level.parcels.length}'),
         findsOneWidget,
         reason:
             'Daily parcel ${parcel.id} did not land; '
@@ -196,7 +196,7 @@ void main() {
     expect(store.unlocked, 2);
     await tester.tap(find.text('Daily Delivery'));
     await tester.pumpAndSettle();
-    expect(find.text('0/${daily.level.parcels.length} packed'), findsOneWidget);
+    expect(find.text('0/${daily.level.parcels.length}'), findsOneWidget);
     expect(await store.finishDaily(daily.dateKey), isFalse);
     // Back opens the pause menu; leave through Main Menu.
     await tester.tap(find.byTooltip('Pause'));
@@ -247,7 +247,7 @@ void main() {
       topLeft + Offset((at.x + .5) * size, (at.y + .5) * size),
     );
     await tester.pumpAndSettle();
-    expect(find.text('1/4 packed'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
   });
 }
 

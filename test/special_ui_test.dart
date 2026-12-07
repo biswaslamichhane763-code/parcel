@@ -54,7 +54,7 @@ void main() {
         home: GameScreen(store: store, number: 1, special: route),
       ),
     );
-    expect(find.text('4/4 packed'), findsOneWidget);
+    expect(find.text('4/4'), findsOneWidget);
     await tester.ensureVisible(find.text('Check Delivery'));
     await tester.tap(find.text('Check Delivery'));
     await tester.pumpAndSettle();
@@ -74,7 +74,7 @@ void main() {
         home: GameScreen(store: store, number: 1, special: route),
       ),
     );
-    expect(find.text('4/4 packed'), findsOneWidget);
+    expect(find.text('4/4'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
     final reopenedBoard = find.byWidgetPredicate(
       (w) => w is CustomPaint && w.painter is BoardPainter,
@@ -111,7 +111,7 @@ void main() {
         home: GameScreen(store: store, number: 1, special: route),
       ),
     );
-    expect(find.text('4/4 packed'), findsOneWidget);
+    expect(find.text('4/4'), findsOneWidget);
     await tester.ensureVisible(find.text('Check Delivery'));
     await tester.tap(find.text('Check Delivery'));
     await tester.pump(const Duration(milliseconds: 50));
