@@ -55,20 +55,81 @@ class Ads {
   static bool _loadingRewarded = false;
   static bool _loadingRewardedInterstitial = false;
 
+  static bool _started = false;
+
+  /// Becomes true once consent allows ads and the SDK is running.
+  static final started = ValueNotifier<bool>(false);
+
+  /// Asks for ad consent where the law requires it (EEA, UK, Switzerland and
+  /// some US states), then starts the ads SDK only if ads may be requested.
+  /// Call after runApp so the consent form has a screen to appear on.
   static Future<void> init() async {
     if (!supported) return;
-    await MobileAds.instance.initialize();
+    // Real ads only from now on: never fall back to the demo countdown,
+    // even if the player declines consent.
     RewardedAds.service = AdMobRewardedService();
+    // Consent from an earlier session is enough to start right away.
+    await _startIfAllowed();
+    await _gatherConsent();
+    await _startIfAllowed();
+  }
+
+  static Future<void> _gatherConsent() {
+    final done = Completer<void>();
+    void finish([Object? _]) {
+      if (!done.isCompleted) done.complete();
+    }
+
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () => ConsentForm.loadAndShowConsentFormIfRequired(finish),
+      finish,
+    );
+    return done.future;
+  }
+
+  static Future<void> _startIfAllowed() async {
+    if (_started) return;
+    try {
+      if (!await ConsentInformation.instance.canRequestAds()) return;
+    } catch (_) {
+      return;
+    }
+    _started = true;
+    await MobileAds.instance.initialize();
+    started.value = true;
     _loadInterstitial();
     _loadRewarded();
     _loadRewardedInterstitial();
+  }
+
+  /// Whether Settings must offer a way to change ad consent.
+  static Future<bool> privacyOptionsRequired() async {
+    if (!supported) return false;
+    try {
+      return await ConsentInformation.instance
+              .getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Re-opens the consent form so the player can change their choice.
+  static Future<void> showPrivacyOptions() async {
+    final done = Completer<void>();
+    await ConsentForm.showPrivacyOptionsForm((_) {
+      if (!done.isCompleted) done.complete();
+    });
+    await done.future;
+    await _startIfAllowed();
   }
 
   static void _retryLater(VoidCallback load) =>
       Timer(const Duration(seconds: 30), load);
 
   static void _loadInterstitial() {
-    if (!supported || _interstitial != null || _loadingInterstitial) return;
+    if (!_started || _interstitial != null || _loadingInterstitial) return;
     _loadingInterstitial = true;
     InterstitialAd.load(
       adUnitId: AdIds.interstitial,
@@ -87,7 +148,7 @@ class Ads {
   }
 
   static void _loadRewarded() {
-    if (!supported || _rewarded != null || _loadingRewarded) return;
+    if (!_started || _rewarded != null || _loadingRewarded) return;
     _loadingRewarded = true;
     RewardedAd.load(
       adUnitId: AdIds.rewarded,
@@ -106,7 +167,7 @@ class Ads {
   }
 
   static void _loadRewardedInterstitial() {
-    if (!supported ||
+    if (!_started ||
         _rewardedInterstitial != null ||
         _loadingRewardedInterstitial) {
       return;
@@ -171,7 +232,10 @@ class Ads {
   /// Shows the rewarded video, waiting a few seconds for one to load.
   /// [onReady] runs just before the ad covers the screen.
   static Future<AdOutcome> showRewarded({VoidCallback? onReady}) async {
-    if (!supported) return AdOutcome.unavailable;
+    if (!_started) {
+      onReady?.call();
+      return AdOutcome.unavailable;
+    }
     _loadRewarded();
     final ad = _rewarded ?? await _waitFor(() => _rewarded);
     onReady?.call();
@@ -389,12 +453,22 @@ class _BannerAdBarState extends State<BannerAdBar> {
   bool _requested = false;
 
   @override
+  void initState() {
+    super.initState();
+    Ads.started.addListener(_maybeLoad);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_requested && Ads.supported) {
-      _requested = true;
-      _load();
-    }
+    _maybeLoad();
+  }
+
+  /// Loads once the ads SDK has started (i.e. after consent allows ads).
+  void _maybeLoad() {
+    if (!mounted || _requested || !Ads.started.value) return;
+    _requested = true;
+    _load();
   }
 
   Future<void> _load() async {
@@ -421,6 +495,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
 
   @override
   void dispose() {
+    Ads.started.removeListener(_maybeLoad);
     _ad?.dispose();
     super.dispose();
   }

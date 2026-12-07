@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'ads.dart';
 import 'endless.dart';
 import 'game.dart';
 import 'home_fx.dart';
@@ -20,6 +21,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     vsync: this,
     duration: const Duration(seconds: 24),
   )..repeatIfEnabled();
+  final Future<bool> _privacyRequired = Ads.privacyOptionsRequired();
 
   @override
   void dispose() {
@@ -169,6 +171,60 @@ class _SettingsScreenState extends State<SettingsScreen>
                               setState(() {});
                             },
                           ),
+                        ),
+                        // Required by Google once a player has seen the
+                        // consent form: a way to change their ad choice.
+                        FutureBuilder<bool>(
+                          future: _privacyRequired,
+                          builder: (context, snap) => snap.data != true
+                              ? const SizedBox.shrink()
+                              : Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Material(
+                                    color: Colors.white.withValues(alpha: .85),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(22),
+                                      side: const BorderSide(
+                                        color: Color(0xFFC4A77C),
+                                      ),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: ListTile(
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 4,
+                                          ),
+                                      leading: Container(
+                                        width: 46,
+                                        height: 46,
+                                        decoration: BoxDecoration(
+                                          color: sage.withValues(alpha: .3),
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.privacy_tip_rounded,
+                                          color: ink,
+                                        ),
+                                      ),
+                                      title: const Text(
+                                        'Privacy & ad choices',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                      subtitle: const Text(
+                                        'Change how ads use your data',
+                                      ),
+                                      trailing: const Icon(
+                                        Icons.chevron_right_rounded,
+                                      ),
+                                      onTap: Ads.showPrivacyOptions,
+                                    ),
+                                  ),
+                                ),
                         ),
                         const SizedBox(height: 22),
                         const Text(

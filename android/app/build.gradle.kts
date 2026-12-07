@@ -5,6 +5,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// TODO: put the real AdMob App ID here (looks like
+// ca-app-pub-4732316755316205~XXXXXXXXXX, with a "~").
+val releaseAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val sampleAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+
+// Refuse to build a release that would ship Google's sample App ID: the
+// real ad units would never serve with it.
+gradle.taskGraph.whenReady {
+    val releasing = allTasks.any { it.project == project && it.name.contains("Release") }
+    if (releasing && releaseAdmobAppId == sampleAdmobAppId) {
+        throw GradleException(
+            "Set releaseAdmobAppId in android/app/build.gradle.kts to the real " +
+                "AdMob App ID before building a release.",
+        )
+    }
+}
+
 android {
     namespace = "com.example.parcel"
     compileSdk = flutter.compileSdkVersion
@@ -35,10 +52,9 @@ android {
 
     buildTypes {
         release {
-            // TODO: replace with the real AdMob App ID (AdMob > Apps > App settings,
-            // looks like ca-app-pub-4732316755316205~XXXXXXXXXX). Real ads in
-            // release builds will not serve until this is set.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            // Real AdMob App ID (AdMob > Apps > App settings). Pairs with the
+            // real ad units lib/ads.dart uses in release builds.
+            manifestPlaceholders["admobAppId"] = releaseAdmobAppId
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")

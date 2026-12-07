@@ -37,8 +37,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   await GarageStore.forPreferences(prefs).ensureMigrated();
-  unawaited(Ads.init());
   runApp(ParcelStackApp(store: ProgressStore(prefs)));
+  // After runApp: the consent form needs the app's screen to appear on.
+  unawaited(Ads.init());
 }
 
 class ParcelStackApp extends StatelessWidget {
