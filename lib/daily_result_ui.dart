@@ -449,6 +449,7 @@ class _ClosedCargoPainter extends CustomPainter {
       text: const TextSpan(
         text: 'SEALED',
         style: TextStyle(
+          fontFamily: 'Roboto',
           color: _rust,
           fontSize: 18,
           fontWeight: FontWeight.w900,

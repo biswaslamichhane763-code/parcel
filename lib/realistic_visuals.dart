@@ -209,6 +209,7 @@ void _text(
     text: TextSpan(
       text: s,
       style: TextStyle(
+        fontFamily: 'Roboto',
         color: color,
         fontSize: size,
         fontWeight: FontWeight.w900,
@@ -453,6 +454,7 @@ void paintStopLabel(Canvas canvas, Rect cell, int stop) {
     text: TextSpan(
       text: 'STOP $stop',
       style: TextStyle(
+        fontFamily: 'Roboto',
         color: const Color(0xFF382E29),
         fontSize: cell.width * .20,
         fontWeight: FontWeight.w900,
@@ -1231,6 +1233,7 @@ class _TruckPainter extends CustomPainter {
       text: const TextSpan(
         text: 'PARCEL\nSTACK',
         style: TextStyle(
+          fontFamily: 'Roboto',
           color: Colors.white,
           fontSize: 8,
           height: 1.05,

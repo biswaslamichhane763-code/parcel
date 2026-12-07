@@ -41,6 +41,7 @@ void _text(
     text: TextSpan(
       text: s,
       style: TextStyle(
+        fontFamily: 'Roboto',
         color: color,
         fontSize: size,
         fontWeight: FontWeight.w900,
